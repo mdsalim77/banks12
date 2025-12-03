@@ -1,0 +1,1624 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bank of India Management System</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      width: 100%;
+      height: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      min-height: 100%;
+      background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+      padding: 2rem;
+    }
+
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 2.8rem;
+      margin: 0 0 0.5rem 0;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      margin: 0;
+      opacity: 0.95;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card h3 {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin: 0 0 0.5rem 0;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin: 0;
+    }
+
+    .content-area {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #e5e7eb;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.75rem 1.5rem;
+      background: none;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #6b7280;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn:hover {
+      color: #FF6B35;
+    }
+
+    .tab-btn.active {
+      color: #FF6B35;
+      border-bottom-color: #FF6B35;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .form-section {
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: #f9fafb;
+      border-radius: 8px;
+      border-left: 4px solid #FF6B35;
+    }
+
+    .form-section h3 {
+      margin: 0 0 1rem 0;
+      color: #1f2937;
+      font-size: 1.2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #FF6B35;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-row-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: #FF6B35;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #E55A28;
+    }
+
+    .btn-primary:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #059669;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .btn-info {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-info:hover {
+      background: #2563eb;
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    .accounts-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5rem;
+    }
+
+    .accounts-table thead {
+      background: #f9fafb;
+    }
+
+    .accounts-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: #374151;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .accounts-table td {
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+      color: #1f2937;
+    }
+
+    .accounts-table tbody tr:hover {
+      background: #f9fafb;
+    }
+
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .status-active {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-inactive {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .transaction-form {
+      max-width: 600px;
+    }
+
+    .alert {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      display: none;
+      white-space: pre-line;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fbbf24;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #6b7280;
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 1rem;
+      opacity: 0.5;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #ffffff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .search-bar {
+      margin-bottom: 1.5rem;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .limit-warning {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border: 1px solid #fbbf24;
+      display: none;
+    }
+
+    .limit-warning.show {
+      display: block;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 900px;
+      width: 100%;
+      max-height: 90%;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: #1f2937;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #6b7280;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+
+    .close-btn:hover {
+      background: #f3f4f6;
+      color: #1f2937;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .detail-item {
+      padding: 1rem;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+
+    .detail-item label {
+      font-size: 0.875rem;
+      color: #6b7280;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .detail-item .value {
+      color: #1f2937;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .detail-section {
+      margin-bottom: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .detail-section:last-child {
+      border-bottom: none;
+    }
+
+    .detail-section h3 {
+      margin: 0 0 1rem 0;
+      color: #1f2937;
+      font-size: 1.3rem;
+    }
+
+    .filter-section {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-section select {
+      padding: 0.5rem 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .balance-display {
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      color: white;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .balance-display .label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 0.5rem;
+    }
+
+    .balance-display .amount {
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    .balance-display .account-info {
+      font-size: 0.95rem;
+      opacity: 0.85;
+      margin-top: 0.5rem;
+    }
+
+    .transaction-preview {
+      padding: 1.5rem;
+      background: #f9fafb;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid #3b82f6;
+      display: none;
+    }
+
+    .transaction-preview.show {
+      display: block;
+    }
+
+    .transaction-preview h4 {
+      margin: 0 0 1rem 0;
+      color: #1f2937;
+    }
+
+    .transaction-preview .preview-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0;
+    }
+
+    .transaction-preview .preview-row.total {
+      border-top: 2px solid #e5e7eb;
+      margin-top: 0.5rem;
+      padding-top: 1rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .withdrawal-warning {
+      padding: 1rem;
+      background: #fef3c7;
+      color: #92400e;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border: 1px solid #fbbf24;
+      display: none;
+    }
+
+    .withdrawal-warning.show {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .form-row,
+      .form-row-3,
+      .form-row-4,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .accounts-table {
+        font-size: 0.875rem;
+      }
+
+      .accounts-table th,
+      .accounts-table td {
+        padding: 0.75rem 0.5rem;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .modal-content {
+        padding: 1.5rem;
+      }
+
+      .balance-display .amount {
+        font-size: 2rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <div class="main-container">
+    <header class="header">
+     <h1 id="bank-name">🏦 Bank of India (BOI)</h1>
+     <p id="welcome-message">Trusted Banking Since 1906 - Advanced Management System</p>
+    </header>
+    <div class="dashboard-grid">
+     <div class="stat-card">
+      <h3>Total Accounts</h3>
+      <p class="value" id="total-accounts">0</p>
+     </div>
+     <div class="stat-card">
+      <h3>Active Accounts</h3>
+      <p class="value" id="active-accounts">0</p>
+     </div>
+     <div class="stat-card">
+      <h3>Total Balance</h3>
+      <p class="value" id="total-balance">₹0</p>
+     </div>
+     <div class="stat-card">
+      <h3>Total Transactions</h3>
+      <p class="value" id="total-transactions">0</p>
+     </div>
+    </div>
+    <div class="content-area">
+     <div id="limit-warning" class="limit-warning">
+      ⚠️ Maximum limit of 999 accounts reached. Please close some accounts to add new ones.
+     </div>
+     <div id="alert" class="alert"></div>
+     <div class="tabs"><button class="tab-btn active" data-tab="create">Create Account</button> <button class="tab-btn" data-tab="accounts">View Accounts</button> <button class="tab-btn" data-tab="transaction">Transactions</button> <button class="tab-btn" data-tab="reports">Reports</button>
+     </div>
+     <div id="create-tab" class="tab-content active">
+      <h2 style="margin-top: 0; color: #1f2937;">Create New Account</h2>
+      <form id="create-account-form"><!-- Personal Information -->
+       <div class="form-section">
+        <h3>👤 Personal Information</h3>
+        <div class="form-row">
+         <div class="form-group"><label for="account-holder">Full Name *</label> <input type="text" id="account-holder" required placeholder="Enter full name as per ID proof">
+         </div>
+         <div class="form-group"><label for="date-of-birth">Date of Birth *</label> <input type="date" id="date-of-birth" required>
+         </div>
+        </div>
+        <div class="form-row-3">
+         <div class="form-group"><label for="gender">Gender *</label> <select id="gender" required> <option value="">Select Gender</option> <option value="Male">Male</option> <option value="Female">Female</option> <option value="Other">Other</option> </select>
+         </div>
+         <div class="form-group"><label for="marital-status">Marital Status *</label> <select id="marital-status" required> <option value="">Select Status</option> <option value="Single">Single</option> <option value="Married">Married</option> <option value="Divorced">Divorced</option> <option value="Widowed">Widowed</option> </select>
+         </div>
+         <div class="form-group"><label for="occupation">Occupation *</label> <input type="text" id="occupation" required placeholder="e.g., Software Engineer">
+         </div>
+        </div>
+        <div class="form-row-3">
+         <div class="form-group"><label for="email">Email Address *</label> <input type="email" id="email" required placeholder="example@email.com">
+         </div>
+         <div class="form-group"><label for="phone">Phone Number *</label> <input type="tel" id="phone" required placeholder="+91-XXXXXXXXXX">
+         </div>
+         <div class="form-group"><label for="annual-income">Annual Income (₹) *</label> <input type="number" id="annual-income" required min="0" placeholder="Enter annual income">
+         </div>
+        </div>
+       </div><!-- Address Information -->
+       <div class="form-section">
+        <h3>📍 Address Information</h3>
+        <div class="form-group"><label for="address">Street Address *</label> <textarea id="address" required placeholder="House/Flat No., Street Name, Area"></textarea>
+        </div>
+        <div class="form-row-4">
+         <div class="form-group"><label for="city">City *</label> <input type="text" id="city" required placeholder="City">
+         </div>
+         <div class="form-group"><label for="state">State *</label> <input type="text" id="state" required placeholder="State">
+         </div>
+         <div class="form-group"><label for="zip-code">ZIP Code *</label> <input type="text" id="zip-code" required placeholder="XXXXXX">
+         </div>
+         <div class="form-group"><label for="country">Country *</label> <input type="text" id="country" required value="India">
+         </div>
+        </div>
+       </div><!-- Account Details -->
+       <div class="form-section">
+        <h3>💼 Account Details</h3>
+        <div class="form-row-3">
+         <div class="form-group"><label for="account-type">Account Type *</label> <select id="account-type" required> <option value="">Select Type</option> <option value="Savings">Savings Account</option> <option value="Current">Current Account</option> <option value="Fixed Deposit">Fixed Deposit</option> <option value="Salary">Salary Account</option> <option value="NRI">NRI Account</option> </select>
+         </div>
+         <div class="form-group"><label for="branch">Branch *</label> <select id="branch" required> <option value="">Select Branch</option> <option value="Mumbai Main">Mumbai Main Branch</option> <option value="Delhi Central">Delhi Central Branch</option> <option value="Bangalore Tech">Bangalore Tech Branch</option> <option value="Chennai Marina">Chennai Marina Branch</option> <option value="Kolkata Park">Kolkata Park Branch</option> <option value="Pune Camp">Pune Camp Branch</option> </select>
+         </div>
+         <div class="form-group"><label for="status">Account Status *</label> <select id="status" required> <option value="Active">Active</option> <option value="Inactive">Inactive</option> </select>
+         </div>
+        </div>
+        <div class="form-row">
+         <div class="form-group"><label for="initial-deposit">Initial Deposit (₹) *</label> <input type="number" id="initial-deposit" min="500" step="0.01" required placeholder="Minimum ₹500">
+         </div>
+         <div class="form-group"><label for="interest-rate">Interest Rate (%) *</label> <input type="number" id="interest-rate" min="0" max="20" step="0.01" value="4.0" required>
+         </div>
+        </div>
+       </div><!-- Nominee Information -->
+       <div class="form-section">
+        <h3>👥 Nominee Information</h3>
+        <div class="form-row">
+         <div class="form-group"><label for="nominee-name">Nominee Name *</label> <input type="text" id="nominee-name" required placeholder="Full name of nominee">
+         </div>
+         <div class="form-group"><label for="nominee-relation">Relationship *</label> <select id="nominee-relation" required> <option value="">Select Relationship</option> <option value="Spouse">Spouse</option> <option value="Father">Father</option> <option value="Mother">Mother</option> <option value="Son">Son</option> <option value="Daughter">Daughter</option> <option value="Brother">Brother</option> <option value="Sister">Sister</option> <option value="Other">Other</option> </select>
+         </div>
+        </div>
+        <div class="form-row">
+         <div class="form-group"><label for="nominee-phone">Nominee Phone *</label> <input type="tel" id="nominee-phone" required placeholder="+91-XXXXXXXXXX">
+         </div>
+         <div class="form-group"><label for="nominee-address">Nominee Address *</label> <input type="text" id="nominee-address" required placeholder="Complete address">
+         </div>
+        </div>
+       </div><!-- ID Proof Documents -->
+       <div class="form-section">
+        <h3>🆔 Identity Verification Documents</h3>
+        <div class="form-row">
+         <div class="form-group"><label for="id-proof-type">Primary ID Proof Type *</label> <select id="id-proof-type" required> <option value="">Select ID Type</option> <option value="Aadhar Card">Aadhar Card</option> <option value="PAN Card">PAN Card</option> <option value="Passport">Passport</option> <option value="Voter ID">Voter ID</option> <option value="Driver License">Driver's License</option> </select>
+         </div>
+         <div class="form-group"><label for="id-proof-number">ID Proof Number *</label> <input type="text" id="id-proof-number" required placeholder="Enter ID number">
+         </div>
+        </div>
+        <div class="form-row-3">
+         <div class="form-group"><label for="pan-number">PAN Number *</label> <input type="text" id="pan-number" required placeholder="ABCDE1234F" maxlength="10" style="text-transform: uppercase;">
+         </div>
+         <div class="form-group"><label for="aadhar-number">Aadhar Number *</label> <input type="text" id="aadhar-number" required placeholder="XXXX-XXXX-XXXX" maxlength="14">
+         </div>
+         <div class="form-group"><label for="passport-number">Passport Number</label> <input type="text" id="passport-number" placeholder="Optional" style="text-transform: uppercase;">
+         </div>
+        </div>
+       </div><!-- Emergency Contact -->
+       <div class="form-section">
+        <h3>🚨 Emergency Contact</h3>
+        <div class="form-row-3">
+         <div class="form-group"><label for="emergency-name">Contact Name *</label> <input type="text" id="emergency-name" required placeholder="Emergency contact name">
+         </div>
+         <div class="form-group"><label for="emergency-phone">Contact Phone *</label> <input type="tel" id="emergency-phone" required placeholder="+91-XXXXXXXXXX">
+         </div>
+         <div class="form-group"><label for="emergency-relation">Relationship *</label> <select id="emergency-relation" required> <option value="">Select Relationship</option> <option value="Spouse">Spouse</option> <option value="Parent">Parent</option> <option value="Sibling">Sibling</option> <option value="Friend">Friend</option> <option value="Other">Other</option> </select>
+         </div>
+        </div>
+       </div><button type="submit" class="btn btn-primary" id="create-btn"> <span id="create-btn-text">✓ Create Account</span> </button>
+      </form>
+     </div>
+     <div id="accounts-tab" class="tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+       <h2 style="margin: 0; color: #1f2937;">All Accounts</h2>
+      </div>
+      <div class="filter-section"><select id="filter-type" onchange="applyFilters()"> <option value="">All Account Types</option> <option value="Savings">Savings</option> <option value="Current">Current</option> <option value="Fixed Deposit">Fixed Deposit</option> <option value="Salary">Salary</option> <option value="NRI">NRI</option> </select> <select id="filter-status" onchange="applyFilters()"> <option value="">All Statuses</option> <option value="Active">Active</option> <option value="Inactive">Inactive</option> </select> <select id="filter-branch" onchange="applyFilters()"> <option value="">All Branches</option> <option value="Mumbai Main">Mumbai Main</option> <option value="Delhi Central">Delhi Central</option> <option value="Bangalore Tech">Bangalore Tech</option> <option value="Chennai Marina">Chennai Marina</option> <option value="Kolkata Park">Kolkata Park</option> <option value="Pune Camp">Pune Camp</option> </select>
+      </div>
+      <div class="search-bar"><input type="text" id="search-input" placeholder="🔍 Search by name, account ID, email, phone, PAN, or Aadhar...">
+      </div>
+      <div id="accounts-list"></div>
+     </div>
+     <div id="transaction-tab" class="tab-content">
+      <h2 style="margin-top: 0; color: #1f2937;">💳 Make Transaction</h2>
+      <div class="transaction-form">
+       <div class="form-group"><label for="trans-account">Select Account *</label> <select id="trans-account" required onchange="updateTransactionPreview()"> <option value="">Select Account</option> </select>
+       </div>
+       <div id="balance-display" class="balance-display" style="display: none;">
+        <div class="label">
+         Current Available Balance
+        </div>
+        <div class="amount" id="current-balance-value">
+         ₹0.00
+        </div>
+        <div class="account-info" id="account-info-text"></div>
+       </div>
+       <div class="form-group"><label for="trans-type">Transaction Type *</label> <select id="trans-type" required onchange="updateTransactionPreview()"> <option value="">Select Type</option> <option value="deposit">💰 Deposit Money</option> <option value="withdraw">💸 Withdraw Money</option> </select>
+       </div>
+       <div id="withdrawal-warning" class="withdrawal-warning">
+        ⚠️ Withdrawals are subject to available balance verification from the backend database.
+       </div>
+       <div class="form-group"><label for="trans-amount">Amount (₹) *</label> <input type="number" id="trans-amount" min="1" step="0.01" required placeholder="Enter amount" oninput="updateTransactionPreview()">
+       </div>
+       <div id="transaction-preview" class="transaction-preview">
+        <h4>Transaction Preview</h4>
+        <div class="preview-row"><span>Transaction Type:</span> <strong id="preview-type">-</strong>
+        </div>
+        <div class="preview-row"><span>Current Balance:</span> <strong id="preview-current">₹0.00</strong>
+        </div>
+        <div class="preview-row"><span>Transaction Amount:</span> <strong id="preview-amount">₹0.00</strong>
+        </div>
+        <div class="preview-row total"><span>New Balance After Transaction:</span> <strong id="preview-new" style="color: #10b981;">₹0.00</strong>
+        </div>
+       </div><button type="button" class="btn btn-secondary" id="trans-btn" onclick="processTransaction()"> <span id="trans-btn-text">💳 Process Transaction</span> </button>
+      </div>
+      <div id="reports-tab" class="tab-content">
+       <h2 style="margin-top: 0; color: #1f2937;">📊 Reports &amp; Analytics</h2>
+       <div class="dashboard-grid">
+        <div class="stat-card">
+         <h3>Savings Accounts</h3>
+         <p class="value" id="savings-count">0</p>
+        </div>
+        <div class="stat-card">
+         <h3>Current Accounts</h3>
+         <p class="value" id="current-count">0</p>
+        </div>
+        <div class="stat-card">
+         <h3>Fixed Deposits</h3>
+         <p class="value" id="fd-count">0</p>
+        </div>
+        <div class="stat-card">
+         <h3>Avg. Balance</h3>
+         <p class="value" id="avg-balance">₹0</p>
+        </div>
+       </div>
+       <div style="margin-top: 2rem;">
+        <h3 style="color: #1f2937;">Transaction Analytics</h3>
+        <div class="dashboard-grid" style="margin-bottom: 2rem;">
+         <div class="stat-card">
+          <h3>Total Deposits</h3>
+          <p class="value" style="color: #10b981;" id="total-deposits-stat">₹0</p>
+         </div>
+         <div class="stat-card">
+          <h3>Total Withdrawals</h3>
+          <p class="value" style="color: #ef4444;" id="total-withdrawals-stat">₹0</p>
+         </div>
+         <div class="stat-card">
+          <h3>Net Flow</h3>
+          <p class="value" style="color: #3b82f6;" id="net-flow-stat">₹0</p>
+         </div>
+        </div>
+        <h3 style="color: #1f2937;">Branch-wise Distribution</h3>
+        <div id="branch-stats"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Account Details Modal -->
+   <div id="account-modal" class="modal">
+    <div class="modal-content">
+     <div class="modal-header">
+      <h2>Complete Account Details</h2><button class="close-btn" onclick="closeModal()">×</button>
+     </div>
+     <div id="modal-body"></div>
+    </div>
+   </div>
+   <script>
+    const defaultConfig = {
+      bank_name: "🏦 Bank of India (BOI)",
+      welcome_message: "Trusted Banking Since 1906 - Advanced Management System"
+    };
+
+    let accounts = [];
+    let currentTab = 'create';
+    let searchTerm = '';
+    let filters = {
+      type: '',
+      status: '',
+      branch: ''
+    };
+
+    const dataHandler = {
+      onDataChanged(data) {
+        accounts = data || [];
+        updateDashboard();
+        renderAccountsList();
+        updateTransactionDropdown();
+        checkAccountLimit();
+        updateReports();
+      }
+    };
+
+    async function initializeApp() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error("Failed to initialize Data SDK");
+        }
+      }
+
+      if (window.elementSdk) {
+        await window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            document.getElementById('bank-name').textContent = config.bank_name || defaultConfig.bank_name;
+            document.getElementById('welcome-message').textContent = config.welcome_message || defaultConfig.welcome_message;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["bank_name", config.bank_name || defaultConfig.bank_name],
+            ["welcome_message", config.welcome_message || defaultConfig.welcome_message]
+          ])
+        });
+      }
+    }
+
+    function generateAccountId() {
+      return 'BOI' + Date.now() + Math.floor(Math.random() * 10000);
+    }
+
+    function updateDashboard() {
+      const totalAccounts = accounts.length;
+      const activeAccounts = accounts.filter(acc => acc.status === 'Active').length;
+      const totalBalance = accounts.reduce((sum, acc) => sum + acc.balance, 0);
+      const totalTransactions = accounts.reduce((sum, acc) => sum + (acc.transaction_count || 0), 0);
+
+      document.getElementById('total-accounts').textContent = totalAccounts;
+      document.getElementById('active-accounts').textContent = activeAccounts;
+      document.getElementById('total-balance').textContent = '₹' + totalBalance.toFixed(2);
+      document.getElementById('total-transactions').textContent = totalTransactions;
+    }
+
+    function updateReports() {
+      const savingsCount = accounts.filter(acc => acc.account_type === 'Savings').length;
+      const currentCount = accounts.filter(acc => acc.account_type === 'Current').length;
+      const fdCount = accounts.filter(acc => acc.account_type === 'Fixed Deposit').length;
+      const avgBalance = accounts.length > 0 ? accounts.reduce((sum, acc) => sum + acc.balance, 0) / accounts.length : 0;
+
+      const totalDeposits = accounts.reduce((sum, acc) => sum + (acc.total_deposits || 0), 0);
+      const totalWithdrawals = accounts.reduce((sum, acc) => sum + (acc.total_withdrawals || 0), 0);
+      const netFlow = totalDeposits - totalWithdrawals;
+
+      document.getElementById('savings-count').textContent = savingsCount;
+      document.getElementById('current-count').textContent = currentCount;
+      document.getElementById('fd-count').textContent = fdCount;
+      document.getElementById('avg-balance').textContent = '₹' + avgBalance.toFixed(2);
+
+      document.getElementById('total-deposits-stat').textContent = '₹' + totalDeposits.toFixed(2);
+      document.getElementById('total-withdrawals-stat').textContent = '₹' + totalWithdrawals.toFixed(2);
+      document.getElementById('net-flow-stat').textContent = '₹' + netFlow.toFixed(2);
+
+      // Branch-wise stats
+      const branches = {};
+      accounts.forEach(acc => {
+        if (!branches[acc.branch]) {
+          branches[acc.branch] = { count: 0, balance: 0 };
+        }
+        branches[acc.branch].count++;
+        branches[acc.branch].balance += acc.balance;
+      });
+
+      const branchStatsHTML = Object.keys(branches).map(branch => `
+        <div class="detail-item">
+          <label>${branch}</label>
+          <div class="value">${branches[branch].count} accounts - ₹${branches[branch].balance.toFixed(2)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('branch-stats').innerHTML = branchStatsHTML || '<p style="color: #6b7280;">No branch data available</p>';
+    }
+
+    function checkAccountLimit() {
+      const limitWarning = document.getElementById('limit-warning');
+      if (accounts.length >= 999) {
+        limitWarning.classList.add('show');
+      } else {
+        limitWarning.classList.remove('show');
+      }
+    }
+
+    function showAlert(message, type) {
+      const alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = `alert alert-${type} show`;
+      
+      // Auto-hide after 7 seconds for success messages
+      if (type === 'success') {
+        setTimeout(() => {
+          alert.classList.remove('show');
+        }, 7000);
+      }
+    }
+
+    document.getElementById('create-account-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (accounts.length >= 999) {
+        showAlert('⚠️ Maximum limit of 999 accounts reached. Please close some accounts first.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('create-btn');
+      const btnText = document.getElementById('create-btn-text');
+      btn.disabled = true;
+      btnText.innerHTML = '<span class="loading-spinner"></span> Creating Account...';
+
+      const initialDeposit = parseFloat(document.getElementById('initial-deposit').value);
+      
+      const accountData = {
+        account_id: generateAccountId(),
+        account_holder: document.getElementById('account-holder').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        date_of_birth: document.getElementById('date-of-birth').value,
+        gender: document.getElementById('gender').value,
+        marital_status: document.getElementById('marital-status').value,
+        occupation: document.getElementById('occupation').value,
+        annual_income: parseFloat(document.getElementById('annual-income').value),
+        address: document.getElementById('address').value,
+        city: document.getElementById('city').value,
+        state: document.getElementById('state').value,
+        zip_code: document.getElementById('zip-code').value,
+        country: document.getElementById('country').value,
+        account_type: document.getElementById('account-type').value,
+        branch: document.getElementById('branch').value,
+        balance: initialDeposit,
+        interest_rate: parseFloat(document.getElementById('interest-rate').value),
+        nominee_name: document.getElementById('nominee-name').value,
+        nominee_relation: document.getElementById('nominee-relation').value,
+        nominee_phone: document.getElementById('nominee-phone').value,
+        nominee_address: document.getElementById('nominee-address').value,
+        id_proof_type: document.getElementById('id-proof-type').value,
+        id_proof_number: document.getElementById('id-proof-number').value,
+        pan_number: document.getElementById('pan-number').value.toUpperCase(),
+        aadhar_number: document.getElementById('aadhar-number').value,
+        passport_number: document.getElementById('passport-number').value.toUpperCase() || 'N/A',
+        emergency_contact_name: document.getElementById('emergency-name').value,
+        emergency_contact_phone: document.getElementById('emergency-phone').value,
+        emergency_contact_relation: document.getElementById('emergency-relation').value,
+        status: document.getElementById('status').value,
+        created_date: new Date().toISOString(),
+        last_transaction_date: new Date().toISOString(),
+        last_transaction_type: 'Initial Deposit',
+        last_transaction_amount: initialDeposit,
+        total_deposits: initialDeposit,
+        total_withdrawals: 0,
+        transaction_count: 1
+      };
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(accountData);
+        
+        btn.disabled = false;
+        btnText.textContent = '✓ Create Account';
+
+        if (result.isOk) {
+          showAlert(`✅ Account Created Successfully!\n\nAccount ID: ${accountData.account_id}\nAccount Holder: ${accountData.account_holder}\nInitial Balance: ₹${initialDeposit.toFixed(2)}\n\nYou can now make transactions with this account.`, 'success');
+          document.getElementById('create-account-form').reset();
+          document.getElementById('country').value = 'India'; // Reset default
+        } else {
+          showAlert('❌ Failed to create account. Please try again.', 'error');
+        }
+      }
+    });
+
+    function applyFilters() {
+      filters.type = document.getElementById('filter-type').value;
+      filters.status = document.getElementById('filter-status').value;
+      filters.branch = document.getElementById('filter-branch').value;
+      renderAccountsList();
+    }
+
+    function renderAccountsList() {
+      const container = document.getElementById('accounts-list');
+      
+      let filteredAccounts = accounts.filter(acc => {
+        const matchesSearch = !searchTerm || 
+          acc.account_holder.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          acc.account_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          acc.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          acc.phone.includes(searchTerm) ||
+          acc.pan_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          acc.aadhar_number.includes(searchTerm);
+        
+        const matchesType = !filters.type || acc.account_type === filters.type;
+        const matchesStatus = !filters.status || acc.status === filters.status;
+        const matchesBranch = !filters.branch || acc.branch === filters.branch;
+
+        return matchesSearch && matchesType && matchesStatus && matchesBranch;
+      });
+
+      if (filteredAccounts.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+            </svg>
+            <p>${searchTerm || filters.type || filters.status || filters.branch ? 'No accounts found matching your criteria.' : 'No accounts yet. Create your first account to get started!'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const tableHTML = `
+        <table class="accounts-table">
+          <thead>
+            <tr>
+              <th>Account ID</th>
+              <th>Holder Name</th>
+              <th>Type</th>
+              <th>Branch</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredAccounts.map(account => `
+              <tr data-account-id="${account.account_id}">
+                <td><strong>${account.account_id}</strong></td>
+                <td>${account.account_holder}</td>
+                <td>${account.account_type}</td>
+                <td>${account.branch}</td>
+                <td><strong>₹${account.balance.toFixed(2)}</strong></td>
+                <td>
+                  <span class="status-badge status-${account.status.toLowerCase()}">
+                    ${account.status}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn btn-info btn-small" onclick="viewDetails('${account.__backendId}')">
+                      📋 View
+                    </button>
+                    <button class="btn btn-primary btn-small" onclick="toggleStatus('${account.__backendId}', '${account.status}')">
+                      ${account.status === 'Active' ? '🔒 Deactivate' : '✅ Activate'}
+                    </button>
+                    <button class="btn btn-danger btn-small" onclick="deleteAccount('${account.__backendId}')">
+                      🗑️ Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      container.innerHTML = tableHTML;
+    }
+
+    function viewDetails(backendId) {
+      const account = accounts.find(acc => acc.__backendId === backendId);
+      if (!account) return;
+
+      const modalBody = document.getElementById('modal-body');
+      modalBody.innerHTML = `
+        <div class="detail-section">
+          <h3>👤 Personal Information</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Full Name</label>
+              <div class="value">${account.account_holder}</div>
+            </div>
+            <div class="detail-item">
+              <label>Gender</label>
+              <div class="value">${account.gender}</div>
+            </div>
+            <div class="detail-item">
+              <label>Date of Birth</label>
+              <div class="value">${new Date(account.date_of_birth).toLocaleDateString()}</div>
+            </div>
+            <div class="detail-item">
+              <label>Marital Status</label>
+              <div class="value">${account.marital_status}</div>
+            </div>
+            <div class="detail-item">
+              <label>Occupation</label>
+              <div class="value">${account.occupation}</div>
+            </div>
+            <div class="detail-item">
+              <label>Annual Income</label>
+              <div class="value">₹${account.annual_income.toLocaleString()}</div>
+            </div>
+            <div class="detail-item">
+              <label>Email</label>
+              <div class="value">${account.email}</div>
+            </div>
+            <div class="detail-item">
+              <label>Phone</label>
+              <div class="value">${account.phone}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>📍 Address Information</h3>
+          <div class="detail-grid">
+            <div class="detail-item" style="grid-column: 1 / -1;">
+              <label>Street Address</label>
+              <div class="value">${account.address}</div>
+            </div>
+            <div class="detail-item">
+              <label>City</label>
+              <div class="value">${account.city}</div>
+            </div>
+            <div class="detail-item">
+              <label>State</label>
+              <div class="value">${account.state}</div>
+            </div>
+            <div class="detail-item">
+              <label>ZIP Code</label>
+              <div class="value">${account.zip_code}</div>
+            </div>
+            <div class="detail-item">
+              <label>Country</label>
+              <div class="value">${account.country}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>💼 Account Details</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Account ID</label>
+              <div class="value"><strong>${account.account_id}</strong></div>
+            </div>
+            <div class="detail-item">
+              <label>Account Type</label>
+              <div class="value">${account.account_type}</div>
+            </div>
+            <div class="detail-item">
+              <label>Branch</label>
+              <div class="value">${account.branch}</div>
+            </div>
+            <div class="detail-item">
+              <label>Status</label>
+              <div class="value">
+                <span class="status-badge status-${account.status.toLowerCase()}">
+                  ${account.status}
+                </span>
+              </div>
+            </div>
+            <div class="detail-item">
+              <label>Current Balance</label>
+              <div class="value"><strong style="color: #10b981; font-size: 1.3rem;">₹${account.balance.toFixed(2)}</strong></div>
+            </div>
+            <div class="detail-item">
+              <label>Interest Rate</label>
+              <div class="value">${account.interest_rate}% per annum</div>
+            </div>
+            <div class="detail-item">
+              <label>Account Created</label>
+              <div class="value">${new Date(account.created_date).toLocaleString()}</div>
+            </div>
+            <div class="detail-item">
+              <label>Total Transactions</label>
+              <div class="value">${account.transaction_count || 0}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>💳 Transaction Summary</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Total Deposits</label>
+              <div class="value" style="color: #10b981; font-weight: 700;">+₹${(account.total_deposits || 0).toFixed(2)}</div>
+            </div>
+            <div class="detail-item">
+              <label>Total Withdrawals</label>
+              <div class="value" style="color: #ef4444; font-weight: 700;">-₹${(account.total_withdrawals || 0).toFixed(2)}</div>
+            </div>
+            <div class="detail-item">
+              <label>Last Transaction Type</label>
+              <div class="value">${account.last_transaction_type || 'N/A'}</div>
+            </div>
+            <div class="detail-item">
+              <label>Last Transaction Amount</label>
+              <div class="value">₹${(account.last_transaction_amount || 0).toFixed(2)}</div>
+            </div>
+            <div class="detail-item" style="grid-column: 1 / -1;">
+              <label>Last Transaction Date</label>
+              <div class="value">${account.last_transaction_date ? new Date(account.last_transaction_date).toLocaleString() : 'N/A'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>👥 Nominee Information</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Nominee Name</label>
+              <div class="value">${account.nominee_name}</div>
+            </div>
+            <div class="detail-item">
+              <label>Relationship</label>
+              <div class="value">${account.nominee_relation}</div>
+            </div>
+            <div class="detail-item">
+              <label>Nominee Phone</label>
+              <div class="value">${account.nominee_phone}</div>
+            </div>
+            <div class="detail-item" style="grid-column: 1 / -1;">
+              <label>Nominee Address</label>
+              <div class="value">${account.nominee_address}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>🆔 Identity Documents</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Primary ID Type</label>
+              <div class="value">${account.id_proof_type}</div>
+            </div>
+            <div class="detail-item">
+              <label>ID Proof Number</label>
+              <div class="value">${account.id_proof_number}</div>
+            </div>
+            <div class="detail-item">
+              <label>PAN Number</label>
+              <div class="value"><strong>${account.pan_number}</strong></div>
+            </div>
+            <div class="detail-item">
+              <label>Aadhar Number</label>
+              <div class="value">${account.aadhar_number}</div>
+            </div>
+            <div class="detail-item">
+              <label>Passport Number</label>
+              <div class="value">${account.passport_number}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section" style="border-bottom: none;">
+          <h3>🚨 Emergency Contact</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Contact Name</label>
+              <div class="value">${account.emergency_contact_name}</div>
+            </div>
+            <div class="detail-item">
+              <label>Contact Phone</label>
+              <div class="value">${account.emergency_contact_phone}</div>
+            </div>
+            <div class="detail-item">
+              <label>Relationship</label>
+              <div class="value">${account.emergency_contact_relation}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('account-modal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('account-modal').classList.remove('show');
+    }
+
+    async function toggleStatus(backendId, currentStatus) {
+      const account = accounts.find(acc => acc.__backendId === backendId);
+      if (!account) return;
+
+      const newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+      account.status = newStatus;
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.update(account);
+        if (result.isOk) {
+          showAlert(`✅ Account ${newStatus.toLowerCase()} successfully!\n\nAccount ID: ${account.account_id}\nAccount Holder: ${account.account_holder}`, 'success');
+        } else {
+          showAlert('❌ Failed to update account status.', 'error');
+          account.status = currentStatus;
+        }
+      }
+    }
+
+    async function deleteAccount(backendId) {
+      const account = accounts.find(acc => acc.__backendId === backendId);
+      if (!account) return;
+
+      const row = document.querySelector(`tr[data-account-id="${account.account_id}"]`);
+      if (row) {
+        const deleteBtn = row.querySelector('.btn-danger');
+        const originalText = deleteBtn.innerHTML;
+        deleteBtn.innerHTML = '⚠️ Confirm?';
+        deleteBtn.style.background = '#b91c1c';
+
+        const confirmDelete = async () => {
+          if (window.dataSdk) {
+            deleteBtn.disabled = true;
+            deleteBtn.innerHTML = '<span class="loading-spinner"></span>';
+            
+            const result = await window.dataSdk.delete(account);
+            
+            if (result.isOk) {
+              showAlert(`✅ Account deleted successfully!\n\nDeleted Account ID: ${account.account_id}`, 'success');
+            } else {
+              showAlert('❌ Failed to delete account.', 'error');
+              deleteBtn.disabled = false;
+              deleteBtn.innerHTML = originalText;
+            }
+          }
+        };
+
+        const cancelDelete = () => {
+          deleteBtn.innerHTML = originalText;
+          deleteBtn.style.background = '';
+          deleteBtn.removeEventListener('click', confirmDelete);
+          deleteBtn.addEventListener('click', () => deleteAccount(backendId));
+        };
+
+        deleteBtn.removeEventListener('click', cancelDelete);
+        deleteBtn.addEventListener('click', confirmDelete);
+
+        setTimeout(cancelDelete, 3000);
+      }
+    }
+
+    function updateTransactionDropdown() {
+      const select = document.getElementById('trans-account');
+      const activeAccounts = accounts.filter(acc => acc.status === 'Active');
+      
+      select.innerHTML = '<option value="">Select Account</option>' +
+        activeAccounts.map(acc => 
+          `<option value="${acc.__backendId}">${acc.account_id} - ${acc.account_holder} (₹${acc.balance.toFixed(2)})</option>`
+        ).join('');
+    }
+
+    function updateTransactionPreview() {
+      const backendId = document.getElementById('trans-account').value;
+      const type = document.getElementById('trans-type').value;
+      const amount = parseFloat(document.getElementById('trans-amount').value) || 0;
+      
+      const balanceDisplay = document.getElementById('balance-display');
+      const preview = document.getElementById('transaction-preview');
+      const withdrawalWarning = document.getElementById('withdrawal-warning');
+      
+      if (!backendId) {
+        balanceDisplay.style.display = 'none';
+        preview.classList.remove('show');
+        withdrawalWarning.classList.remove('show');
+        return;
+      }
+      
+      const account = accounts.find(acc => acc.__backendId === backendId);
+      if (!account) return;
+
+      // Show balance
+      document.getElementById('current-balance-value').textContent = '₹' + account.balance.toFixed(2);
+      document.getElementById('account-info-text').textContent = `${account.account_id} - ${account.account_holder}`;
+      balanceDisplay.style.display = 'block';
+
+      // Show withdrawal warning
+      if (type === 'withdraw') {
+        withdrawalWarning.classList.add('show');
+      } else {
+        withdrawalWarning.classList.remove('show');
+      }
+
+      // Show preview if type and amount are selected
+      if (type && amount > 0) {
+        const newBalance = type === 'deposit' ? account.balance + amount : account.balance - amount;
+        
+        document.getElementById('preview-type').textContent = type === 'deposit' ? '💰 Deposit' : '💸 Withdrawal';
+        document.getElementById('preview-current').textContent = '₹' + account.balance.toFixed(2);
+        document.getElementById('preview-amount').textContent = (type === 'withdraw' ? '-' : '+') + '₹' + amount.toFixed(2);
+        document.getElementById('preview-new').textContent = '₹' + newBalance.toFixed(2);
+        document.getElementById('preview-new').style.color = newBalance >= 0 ? '#10b981' : '#ef4444';
+        
+        preview.classList.add('show');
+      } else {
+        preview.classList.remove('show');
+      }
+    }
+
+    async function processTransaction() {
+      const backendId = document.getElementById('trans-account').value;
+      const type = document.getElementById('trans-type').value;
+      const amount = parseFloat(document.getElementById('trans-amount').value);
+
+      if (!backendId || !type || !amount) {
+        showAlert('❌ Please fill all transaction fields.', 'error');
+        return;
+      }
+
+      if (amount <= 0) {
+        showAlert('❌ Transaction amount must be greater than zero.', 'error');
+        return;
+      }
+
+      const account = accounts.find(acc => acc.__backendId === backendId);
+      if (!account) {
+        showAlert('❌ Account not found in backend database.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('trans-btn');
+      const btnText = document.getElementById('trans-btn-text');
+      btn.disabled = true;
+      btnText.innerHTML = '<span class="loading-spinner"></span> Processing...';
+
+      // Validate withdrawal against current balance from backend
+      if (type === 'withdraw') {
+        if (account.balance < amount) {
+          showAlert(
+            `❌ Insufficient Balance!\n\n` +
+            `Account: ${account.account_id}\n` +
+            `Account Holder: ${account.account_holder}\n` +
+            `Available Balance: ₹${account.balance.toFixed(2)}\n` +
+            `Requested Amount: ₹${amount.toFixed(2)}\n` +
+            `Shortage: ₹${(amount - account.balance).toFixed(2)}\n\n` +
+            `Please deposit funds or reduce withdrawal amount.`,
+            'error'
+          );
+          btn.disabled = false;
+          btnText.textContent = '💳 Process Transaction';
+          return;
+        }
+        
+        // Update balance and withdrawal tracking
+        const oldBalance = account.balance;
+        account.balance = account.balance - amount;
+        account.total_withdrawals = (account.total_withdrawals || 0) + amount;
+        account.last_transaction_type = 'Withdrawal';
+        account.transaction_count = (account.transaction_count || 0) + 1;
+        
+        account.last_transaction_date = new Date().toISOString();
+        account.last_transaction_amount = amount;
+
+        if (window.dataSdk) {
+          const result = await window.dataSdk.update(account);
+          
+          btn.disabled = false;
+          btnText.textContent = '💳 Process Transaction';
+
+          if (result.isOk) {
+            showAlert(
+              `✅ Withdrawal Successful!\n\n` +
+              `Account: ${account.account_id}\n` +
+              `Account Holder: ${account.account_holder}\n` +
+              `Withdrawal Amount: ₹${amount.toFixed(2)}\n` +
+              `Previous Balance: ₹${oldBalance.toFixed(2)}\n` +
+              `New Balance: ₹${account.balance.toFixed(2)}\n` +
+              `Transaction Date: ${new Date().toLocaleString()}`,
+              'success'
+            );
+            document.getElementById('trans-account').value = '';
+            document.getElementById('trans-type').value = '';
+            document.getElementById('trans-amount').value = '';
+            updateTransactionPreview();
+          } else {
+            showAlert('❌ Transaction failed. Please try again.', 'error');
+            // Rollback
+            account.balance = oldBalance;
+            account.total_withdrawals = (account.total_withdrawals || 0) - amount;
+            account.transaction_count = (account.transaction_count || 1) - 1;
+          }
+        }
+      } else {
+        // Process deposit
+        const oldBalance = account.balance;
+        account.balance = account.balance + amount;
+        account.total_deposits = (account.total_deposits || 0) + amount;
+        account.last_transaction_type = 'Deposit';
+        account.transaction_count = (account.transaction_count || 0) + 1;
+        
+        account.last_transaction_date = new Date().toISOString();
+        account.last_transaction_amount = amount;
+
+        if (window.dataSdk) {
+          const result = await window.dataSdk.update(account);
+          
+          btn.disabled = false;
+          btnText.textContent = '💳 Process Transaction';
+
+          if (result.isOk) {
+            showAlert(
+              `✅ Deposit Successful!\n\n` +
+              `Account: ${account.account_id}\n` +
+              `Account Holder: ${account.account_holder}\n` +
+              `Deposit Amount: ₹${amount.toFixed(2)}\n` +
+              `Previous Balance: ₹${oldBalance.toFixed(2)}\n` +
+              `New Balance: ₹${account.balance.toFixed(2)}\n` +
+              `Transaction Date: ${new Date().toLocaleString()}`,
+              'success'
+            );
+            document.getElementById('trans-account').value = '';
+            document.getElementById('trans-type').value = '';
+            document.getElementById('trans-amount').value = '';
+            updateTransactionPreview();
+          } else {
+            showAlert('❌ Transaction failed. Please try again.', 'error');
+            // Rollback
+            account.balance = oldBalance;
+            account.total_deposits = (account.total_deposits || 0) - amount;
+            account.transaction_count = (account.transaction_count || 1) - 1;
+          }
+        }
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tabName = btn.dataset.tab;
+        
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        btn.classList.add('active');
+        document.getElementById(tabName + '-tab').classList.add('active');
+        currentTab = tabName;
+      });
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      renderAccountsList();
+    });
+
+    document.getElementById('account-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'account-modal') {
+        closeModal();
+      }
+    });
+
+    initializeApp();
+  </script>
+  </div>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a81b6e2343fa6e7',t:'MTc2NDc1MDc1Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
